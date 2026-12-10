@@ -24,6 +24,7 @@ jobs:
           - ubuntu-latest
           - ubuntu-24.04-arm
           - windows-latest
+          - windows-11-arm
         exclude:
           - arch: arm64
             os: macos-15-intel
@@ -35,6 +36,8 @@ jobs:
             os: macos-latest
           - arch: x64
             os: ubuntu-24.04-arm
+          - arch: x64
+            os: windows-11-arm
         include:
           - arch: x86
             node: 22
@@ -66,6 +69,8 @@ jobs:
             os: macos-latest
           - arch: arm64
             os: ubuntu-24.04-arm
+          - arch: arm64
+            os: windows-11-arm
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -73,7 +78,11 @@ jobs:
           node-version: 22
           architecture: ${{ matrix.arch }}
       - run: npm install
-      - run: npm run prebuild
+      - if: matrix.os != 'windows-11-arm'
+        run: npm run prebuild
+      # Node 8.11.2 has no win-arm64 node.lib; N-API prebuilds are ABI-stable.
+      - if: matrix.os == 'windows-11-arm'
+        run: npx prebuildify --napi --strip --target=22.0.0
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.os }}-${{ matrix.arch }}
@@ -106,6 +115,9 @@ jobs:
       - run:
           tar -cvf "${{ steps.get_version.outputs.version }}-win32-ia32.tar" -C
           "prebuilds/windows-latest-x86" win32-ia32
+      - run:
+          tar -cvf "${{ steps.get_version.outputs.version }}-win32-arm64.tar"
+          -C "prebuilds/windows-11-arm-arm64" win32-arm64
       - run:
           tar -cvf "${{ steps.get_version.outputs.version }}-win32-x64.tar" -C
           "prebuilds/windows-latest-x64" win32-x64
