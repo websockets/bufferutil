@@ -80,9 +80,10 @@ jobs:
       - run: npm install
       - if: matrix.os != 'windows-11-arm'
         run: npm run prebuild
-      # Node 8.11.2 has no win-arm64 node.lib; N-API prebuilds are ABI-stable.
+      # Node 8.11.2 has no win-arm64 node.lib. 19.9.0 is the oldest Node
+      # release that ships win-arm64/node.lib; N-API prebuilds are ABI-stable.
       - if: matrix.os == 'windows-11-arm'
-        run: npx prebuildify --napi --strip --target=22.0.0
+        run: npx prebuildify --napi --strip --target=19.9.0
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.os }}-${{ matrix.arch }}
