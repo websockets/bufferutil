@@ -78,12 +78,11 @@ jobs:
           node-version: 22
           architecture: ${{ matrix.arch }}
       - run: npm install
-      - if: matrix.os != 'windows-11-arm'
-        run: npm run prebuild
-      - if: matrix.os == 'windows-11-arm'
-        # Node 8.11.2 has no win-arm64 node.lib. 19.9.0 is the oldest Node.js
-        # release that ships with it.
-        run: npx prebuildify --napi --strip --target=19.9.0
+      - run: npm run prebuild
+        if: matrix.os != 'windows-11-arm'
+      # Node.js 19.9.0 is the first version to include the win-arm64 node.lib.
+      - run: npx prebuildify --napi --strip --target=19.9.0
+        if: matrix.os == 'windows-11-arm'
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.os }}-${{ matrix.arch }}
@@ -111,17 +110,17 @@ jobs:
           tar -cvf "${{ steps.get_version.outputs.version }}-linux-x64.tar" -C
           "prebuilds/ubuntu-22.04-x64" linux-x64
       - run:
-          tar -cvf "${{ steps.get_version.outputs.version }}-linux-arm64.tar"
-          -C "prebuilds/ubuntu-24.04-arm-arm64" linux-arm64
+          tar -cvf "${{ steps.get_version.outputs.version }}-linux-arm64.tar" -C
+          "prebuilds/ubuntu-24.04-arm-arm64" linux-arm64
       - run:
           tar -cvf "${{ steps.get_version.outputs.version }}-win32-ia32.tar" -C
           "prebuilds/windows-latest-x86" win32-ia32
       - run:
-          tar -cvf "${{ steps.get_version.outputs.version }}-win32-arm64.tar"
-          -C "prebuilds/windows-11-arm-arm64" win32-arm64
-      - run:
           tar -cvf "${{ steps.get_version.outputs.version }}-win32-x64.tar" -C
           "prebuilds/windows-latest-x64" win32-x64
+      - run:
+          tar -cvf "${{ steps.get_version.outputs.version }}-win32-arm64.tar" -C
+          "prebuilds/windows-11-arm-arm64" win32-arm64
       - uses: softprops/action-gh-release@v3
         with:
           files: ${{ steps.get_version.outputs.version }}-*.tar
