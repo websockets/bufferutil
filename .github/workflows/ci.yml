@@ -78,10 +78,10 @@ jobs:
           node-version: 22
           architecture: ${{ matrix.arch }}
       - run: npm install
-      - run: npm run prebuild
+      - run: npm run prebuild -- --target=8.11.2
         if: matrix.os != 'windows-11-arm'
       # Node.js 19.9.0 is the first version to include the win-arm64 node.lib.
-      - run: npx prebuildify --napi --strip --target=19.9.0
+      - run: npm run prebuild -- --target=19.9.0
         if: matrix.os == 'windows-11-arm'
       - uses: actions/upload-artifact@v7
         with:
